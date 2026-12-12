@@ -25,7 +25,8 @@
   .banner span { font-family: Playfair, serif; font-style: italic; font-weight: 700; color: #fff; font-size: 62px; }
 
   /* ===== Idee 1: Riesentext hinter den Köpfen ===== */
-  #c1 .bg { filter: blur(7px) saturate(.5) brightness(.5); }
+  #c1 .bg { filter: blur(7px) saturate(.9) brightness(.55); }
+  #c1 img.side { filter: brightness(.85) drop-shadow(-2px -1px 0 rgba(255,215,210,.45)) drop-shadow(2px -1px 0 rgba(255,235,230,.35)) drop-shadow(0 25px 40px rgba(0,0,0,.65)); }
   #c1 .tint { position: absolute; inset: 0; background: rgba(150,0,12,.28); mix-blend-mode: color; }
   #c1 .giant { position: absolute; top: 280px; left: 0; right: 0; text-align: center; color: #fff;
                font-weight: 900; font-size: 260px; letter-spacing: -8px; line-height: .86; opacity: .96; }
@@ -52,8 +53,8 @@
 <div class="stage" id="c1">
   <div class="bg"></div><div class="tint"></div>
   <div class="giant"><span>BESTE</span><span class="o">LIGA</span></div>
-  <img class="p bw" src="assets/gruda.png"  style="width:900px; left:-300px; top:720px;">
-  <img class="p bw" src="assets/karius.png" style="width:900px; right:-305px; top:720px;">
+  <img class="p side" src="assets/gruda.png"  style="width:900px; left:-300px; top:720px;">
+  <img class="p side" src="assets/karius.png" style="width:900px; right:-305px; top:720px;">
   <img class="p" src="assets/kane.png" style="width:1010px; left:35px; top:610px;">
   <div class="fade" style="top:1150px; height:770px;"></div>
   <div class="abs" style="left:0; right:0; top:1330px; text-align:center;">
