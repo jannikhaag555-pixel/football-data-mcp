@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --red: #d20515; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #050506; }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden;
+           font-family: "Inter", "Helvetica Neue", "Arial Black", Arial, sans-serif; }
+
+  /* ---------- Background: night stadium, blurred ---------- */
+  .bg { position: absolute; inset: -40px; filter: blur(14px); }
+  .bg canvas { width: 100%; height: 100%; display: block; }
+  .bg-photo { position: absolute; inset: -40px; background-size: cover; background-position: center;
+              filter: blur(12px) saturate(.8) brightness(.75); }
+  .grade { position: absolute; inset: 0;
+           background:
+             radial-gradient(120% 70% at 50% 30%, rgba(160,10,20,.10), rgba(60,0,6,.55) 70%, rgba(0,0,0,.85)),
+             linear-gradient(180deg, rgba(20,0,2,.35) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.95) 100%);
+           mix-blend-mode: normal; }
+  .haze { position: absolute; inset: 0; opacity: .55;
+          background:
+            radial-gradient(60% 18% at 50% 44%, rgba(255,220,220,.16), transparent 70%),
+            radial-gradient(40% 12% at 30% 52%, rgba(255,255,255,.08), transparent 70%),
+            radial-gradient(40% 12% at 72% 50%, rgba(255,255,255,.08), transparent 70%); }
+
+  /* ---------- League logo behind heads ---------- */
+  .logo { position: absolute; left: 50%; top: 150px; transform: translateX(-50%);
+          width: 430px; height: 430px; display: flex; align-items: center; justify-content: center;
+          filter: drop-shadow(0 20px 60px rgba(0,0,0,.6)); }
+  .logo img { width: 100%; height: 100%; object-fit: contain; }
+  .logo.placeholder { border: 4px dashed rgba(255,255,255,.35); border-radius: 64px;
+                      color: rgba(255,255,255,.5); font-size: 30px; font-weight: 700; text-align: center; }
+
+  /* ---------- Players ---------- */
+  .players { position: absolute; left: 0; right: 0; bottom: 470px; height: 1180px; }
+  .player { position: absolute; bottom: 0; display: flex; align-items: flex-end; justify-content: center; }
+  .player img { height: 100%; width: auto; object-fit: contain; object-position: bottom;
+                filter:
+                  drop-shadow(-3px 0 0 rgba(255,90,90,.55))   /* rim light left  */
+                  drop-shadow(3px -2px 0 rgba(255,235,230,.55)) /* rim light right */
+                  drop-shadow(0 30px 50px rgba(0,0,0,.7)); }
+  .player.side img { filter: brightness(.86) contrast(1.05)
+                  drop-shadow(-3px 0 0 rgba(255,90,90,.45))
+                  drop-shadow(3px -2px 0 rgba(255,235,230,.4))
+                  drop-shadow(0 30px 50px rgba(0,0,0,.7)); }
+  .p-left   { left: -60px;  width: 600px; height: 930px; z-index: 2; }
+  .p-right  { right: -60px; width: 600px; height: 930px; z-index: 2; }
+  .p-center { left: 50%; transform: translateX(-50%); width: 700px; height: 1100px; z-index: 3; }
+  .ph { width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+  .ph svg { height: 100%; }
+  .ph-label { position: absolute; bottom: 40px; width: 100%; text-align: center; color: rgba(255,255,255,.75);
+              font-size: 30px; font-weight: 700; letter-spacing: 1px; }
+  /* players fade into the dark lower third */
+  .fade { position: absolute; left: 0; right: 0; bottom: 470px; height: 380px; z-index: 4;
+          background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.92)); }
+  .base { position: absolute; left: 0; right: 0; bottom: 0; height: 470px; z-index: 4; background: rgba(0,0,0,.92); }
+
+  /* ---------- Text ---------- */
+  .text { position: absolute; left: 60px; right: 60px; bottom: 250px; z-index: 6; text-align: center; }
+  .headline { color: #fff; font-weight: 900; font-size: 128px; line-height: .98; letter-spacing: -2px;
+              text-transform: uppercase; text-shadow: 0 6px 30px rgba(0,0,0,.8); }
+  .headline em { font-style: normal; color: var(--red); }
+  .banner { display: inline-block; margin-top: 34px; background: var(--red); color: #fff;
+            font-weight: 800; font-size: 46px; letter-spacing: 2px; text-transform: uppercase;
+            padding: 14px 44px; transform: skewX(-14deg); box-shadow: 0 10px 30px rgba(210,5,21,.35); }
+  .banner span { display: inline-block; transform: skewX(14deg); }
+  .grain { position: absolute; inset: 0; z-index: 9; opacity: .06; pointer-events: none; mix-blend-mode: overlay; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bg" id="bg"></div>
+  <div class="grade"></div>
+  <div class="haze"></div>
+  <div class="logo" id="logo"></div>
+  <div class="players">
+    <div class="player side p-left"  id="pl"></div>
+    <div class="player side p-right" id="pr"></div>
+    <div class="player p-center"     id="pc"></div>
+  </div>
+  <div class="fade"></div><div class="base"></div>
+  <div class="text">
+    <div class="headline" id="headline"></div>
+    <div class="banner" id="banner"><span id="bannerText"></span></div>
+  </div>
+  <canvas class="grain" id="grain" width="540" height="960"></canvas>
+</div>
+
+<script>
+const C = window.THUMB_CONFIG || {};
+
+/* Procedural night stadium (used when no background photo is given) */
+function drawStadium(cv) {
+  const W = cv.width = 1160, H = cv.height = 2000, g = cv.getContext('2d');
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#07070a'; g.fillRect(0, 0, W, H);
+  const sky = g.createLinearGradient(0, 0, 0, H * .5);
+  sky.addColorStop(0, '#050507'); sky.addColorStop(1, '#1a0b0e');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H * .5);
+  // stands: tiers of seats curving toward the pitch
+  for (let tier = 0; tier < 3; tier++) {
+    const top = 560 + tier * 170, bot = top + 160;
+    const sg = g.createLinearGradient(0, top, 0, bot);
+    sg.addColorStop(0, tier === 0 ? '#2a1418' : '#3a1a1e'); sg.addColorStop(1, '#1a0c0f');
+    g.fillStyle = sg;
+    g.beginPath(); g.moveTo(-50, top + 80); g.quadraticCurveTo(W / 2, top - 40, W + 50, top + 80);
+    g.lineTo(W + 50, bot + 80); g.quadraticCurveTo(W / 2, bot - 40, -50, bot + 80); g.fill();
+    // seat rows
+    g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 2;
+    for (let r = 0; r < 8; r++) {
+      const y = top + r * 20;
+      g.beginPath(); g.moveTo(-50, y + 80); g.quadraticCurveTo(W / 2, y - 40, W + 50, y + 80); g.stroke();
+    }
+  }
+  // roof edge
+  g.fillStyle = '#0c0c10';
+  g.beginPath(); g.moveTo(-50, 600); g.quadraticCurveTo(W / 2, 420, W + 50, 600); g.lineTo(W + 50, 520);
+  g.quadraticCurveTo(W / 2, 360, -50, 520); g.fill();
+  // pitch
+  const pg = g.createLinearGradient(0, 1080, 0, H);
+  pg.addColorStop(0, '#1c3a22'); pg.addColorStop(1, '#0a160c');
+  g.fillStyle = pg;
+  g.beginPath(); g.moveTo(-50, 1150); g.quadraticCurveTo(W / 2, 1040, W + 50, 1150); g.lineTo(W + 50, H); g.lineTo(-50, H); g.fill();
+  for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.025)' : 'rgba(0,0,0,.05)';
+    g.fillRect(0, 1120 + i * 90, W, 90); }
+  // floodlights
+  const lights = [[120, 430], [300, 380], [W - 300, 380], [W - 120, 430], [W / 2, 360]];
+  for (const [x, y] of lights) {
+    const r = 260, lg = g.createRadialGradient(x, y, 0, x, y, r);
+    lg.addColorStop(0, 'rgba(255,250,240,1)'); lg.addColorStop(.08, 'rgba(255,240,225,.9)');
+    lg.addColorStop(.3, 'rgba(255,170,160,.25)'); lg.addColorStop(1, 'rgba(255,80,80,0)');
+    g.fillStyle = lg; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(255,255,255,.95)';
+      g.fillRect(x - 40 + k * 14, y - 6, 9, 12); }
+  }
+  // light beams / haze
+  g.globalCompositeOperation = 'lighter';
+  for (const [x, y] of lights) {
+    const bg = g.createLinearGradient(x, y, W / 2, 1300);
+    bg.addColorStop(0, 'rgba(255,220,210,.10)'); bg.addColorStop(1, 'rgba(255,220,210,0)');
+    g.fillStyle = bg; g.beginPath(); g.moveTo(x - 20, y); g.lineTo(x + 20, y);
+    g.lineTo(W / 2 + 260, 1300); g.lineTo(W / 2 - 260, 1300); g.fill();
+  }
+  // crowd sparkle (empty stadium: very sparse seat glints)
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .08})`;
+    g.fillRect(rnd() * W, 560 + rnd() * 500, 3, 3); }
+  g.globalCompositeOperation = 'source-over';
+}
+
+function silhouette(label, gk) {
+  const col = gk ? '#2b2f36' : '#3a0d12';
+  return `<div class="ph"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMax meet">
+    <defs><linearGradient id="r${label.length}" x1="0" x2="1"><stop offset="0" stop-color="#ff6a6a" stop-opacity=".5"/>
+    <stop offset=".12" stop-color="${col}"/><stop offset=".88" stop-color="${col}"/><stop offset="1" stop-color="#ffe8e0" stop-opacity=".6"/></linearGradient></defs>
+    <circle cx="200" cy="140" r="78" fill="url(#r${label.length})"/>
+    <path d="M30 600 C30 360 90 270 200 262 C310 270 370 360 370 600 Z" fill="url(#r${label.length})"/>
+  </svg><div class="ph-label">${label}</div></div>`;
+}
+
+function putPlayer(id, src, label, gk) {
+  const el = document.getElementById(id);
+  el.innerHTML = src ? `<img src="${src}">` : silhouette(label, gk);
+}
+
+// background
+const bg = document.getElementById('bg');
+if (C.background) { bg.className = 'bg-photo'; bg.style.backgroundImage = `url('${C.background}')`; }
+else { const cv = document.createElement('canvas'); bg.appendChild(cv); drawStadium(cv); }
+
+// logo
+const logo = document.getElementById('logo');
+if (C.logo) logo.innerHTML = `<img src="${C.logo}">`;
+else { logo.classList.add('placeholder'); logo.textContent = 'LIGA-LOGO\n(logo.png)'; }
+
+putPlayer('pc', C.center, C.centerLabel || 'KANE', false);
+putPlayer('pl', C.left,   C.leftLabel   || 'GRUDA', false);
+putPlayer('pr', C.right,  C.rightLabel  || 'KARIUS', true);
+
+// headline: wrap the highlight word in <em>
+const esc = t => t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let title = esc(C.title || '[TITEL]');
+if (C.highlight) title = title.replace(new RegExp(`(${C.highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i'), '<em>$1</em>');
+const h = document.getElementById('headline'); h.innerHTML = title;
+if (C.headlineSize) h.style.fontSize = C.headlineSize + 'px';
+// auto-shrink to max 3 lines
+let fs = parseFloat(getComputedStyle(h).fontSize);
+while (h.scrollHeight > fs * 0.98 * 3 + 10 && fs > 60) { fs -= 4; h.style.fontSize = fs + 'px'; }
+document.getElementById('bannerText').textContent = C.banner || '';
+if (!C.banner) document.getElementById('banner').style.display = 'none';
+
+// film grain
+const gc = document.getElementById('grain').getContext('2d'), id = gc.createImageData(540, 960);
+for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255;
+  id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
+gc.putImageData(id, 0, 0);
+window.RENDER_READY = true;
+</script>
+</body>
+</html>
