@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; font-weight: 800; src: url(fonts/inter-latin-800-normal.woff2); }
+  @font-face { font-family: Inter; font-weight: 900; src: url(fonts/inter-latin-900-normal.woff2); }
+  @font-face { font-family: Playfair; font-style: italic; font-weight: 700; src: url(fonts/playfair-display-latin-700-italic.woff2); }
+  :root { --red: #D20515; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Inter, sans-serif; display: none; }
+  .bg { position: absolute; inset: -30px; background: url(assets/stadion.jpg) center/cover; }
+  .abs { position: absolute; }
+  img.p { position: absolute; display: block;
+    filter: drop-shadow(-2px -1px 0 rgba(255,215,210,.5)) drop-shadow(2px -1px 0 rgba(255,235,230,.4)) drop-shadow(0 25px 40px rgba(0,0,0,.65)); }
+  .bw { filter: grayscale(1) brightness(.8) contrast(1.05) drop-shadow(0 25px 40px rgba(0,0,0,.65)) !important; }
+  .fade { position: absolute; left: 0; right: 0; background: linear-gradient(180deg, rgba(0,0,0,0), #000 55%); }
+  .h { color: #fff; font-weight: 900; text-transform: uppercase; letter-spacing: -2px; line-height: .95; }
+  .h em { font-style: normal; color: var(--red); }
+  .chip { display: inline-block; font-weight: 800; font-size: 34px; padding: 4px 16px 6px; border-radius: 8px; }
+  .chip.w { background: #fff; color: #111; } .chip.r { background: var(--red); color: #fff; }
+  .banner { position: absolute; left: -40px; right: -40px; height: 116px; background: var(--red);
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .banner span { font-family: Playfair, serif; font-style: italic; font-weight: 700; color: #fff; font-size: 62px; }
+
+  /* ===== Idee 1: Riesentext hinter den Köpfen ===== */
+  #c1 .bg { filter: blur(7px) saturate(.5) brightness(.5); }
+  #c1 .tint { position: absolute; inset: 0; background: rgba(150,0,12,.28); mix-blend-mode: color; }
+  #c1 .giant { position: absolute; top: 280px; left: 0; right: 0; text-align: center; color: #fff;
+               font-weight: 900; font-size: 260px; letter-spacing: -8px; line-height: .86; opacity: .96; }
+  #c1 .giant span { display: block; }
+  #c1 .giant .o { color: transparent; -webkit-text-stroke: 3px rgba(255,255,255,.85); }
+
+  /* ===== Idee 2: Drei Spalten wie dein Stil ===== */
+  #c2 .col { position: absolute; top: 0; bottom: 0; width: 360px; overflow: hidden; }
+  #c2 .col .cbg { position: absolute; inset: -20px; background: url(assets/stadion.jpg) center/cover;
+                  filter: grayscale(1) brightness(.45) blur(3px); }
+  #c2 .col img.p { width: 700px; left: 50%; transform: translateX(-50%); top: 400px; }
+  #c2 .col .chip { position: absolute; top: 300px; left: 24px; z-index: 2; }
+  #c2 .sep { position: absolute; top: 0; bottom: 0; width: 4px; background: #000; }
+
+  /* ===== Idee 3: Spotlight auf Kane ===== */
+  #c3 .bg { filter: blur(8px) grayscale(1) brightness(.4); }
+  #c3 .glow { position: absolute; left: 140px; top: 380px; width: 800px; height: 900px;
+              background: radial-gradient(closest-side, rgba(210,5,21,.45), rgba(210,5,21,0)); }
+</style>
+</head>
+<body>
+
+<!-- Idee 1 -->
+<div class="stage" id="c1">
+  <div class="bg"></div><div class="tint"></div>
+  <div class="giant"><span>BESTE</span><span class="o">LIGA</span></div>
+  <img class="p bw" src="assets/gruda.png"  style="width:900px; left:-300px; top:720px;">
+  <img class="p bw" src="assets/karius.png" style="width:900px; right:-305px; top:720px;">
+  <img class="p" src="assets/kane.png" style="width:1010px; left:35px; top:610px;">
+  <div class="fade" style="top:1150px; height:770px;"></div>
+  <div class="abs" style="left:0; right:0; top:1330px; text-align:center;">
+    <div class="h" style="font-size:170px;">DER <em>WELT?</em></div>
+  </div>
+  <div class="banner" style="top:1510px; transform:rotate(-3.5deg);"><span>Die Bundesliga im Check</span></div>
+</div>
+
+<!-- Idee 2 -->
+<div class="stage" id="c2">
+  <div class="col" style="left:0;"><div class="cbg"></div>
+    <img class="p" src="assets/gruda_full.png"><span class="chip w">Gruda</span></div>
+  <div class="col" style="left:360px;"><div class="cbg"></div>
+    <img class="p" src="assets/kane_full.png"><span class="chip r">Kane</span></div>
+  <div class="col" style="left:720px;"><div class="cbg"></div>
+    <img class="p" src="assets/karius_full.png"><span class="chip w">Karius</span></div>
+  <div class="sep" style="left:358px;"></div><div class="sep" style="left:718px;"></div>
+  <div class="fade" style="top:1180px; height:740px;"></div>
+  <div class="abs h" style="left:60px; right:60px; top:1300px; font-size:132px;">BESTE LIGA<br>DER <em>WELT?</em></div>
+  <div class="banner" style="top:1555px; transform:rotate(-3.5deg);"><span>Kane, Gruda, Karius &amp; Co.</span></div>
+</div>
+
+<!-- Idee 3 -->
+<div class="stage" id="c3">
+  <div class="bg"></div><div class="glow"></div>
+  <img class="p bw" src="assets/gruda.png"  style="width:760px; left:-250px; top:820px;">
+  <img class="p bw" src="assets/karius.png" style="width:760px; right:-255px; top:820px;">
+  <img class="p" src="assets/kane.png" style="width:1100px; left:-10px; top:420px;">
+  <div class="fade" style="top:1100px; height:820px;"></div>
+  <div class="abs" style="left:60px; top:1240px;"><span class="chip r">Bundesliga 26/27</span></div>
+  <div class="abs h" style="left:60px; right:40px; top:1310px; font-size:122px;">IST DAS DIE<br><em>BESTE</em> LIGA<br>DER WELT?</div>
+</div>
+
+<script>
+  const c = new URLSearchParams(location.search).get('c') || '1';
+  document.getElementById('c' + c).style.display = 'block';
+  document.fonts.ready.then(() => { window.READY = true; });
+</script>
+</body>
+</html>
