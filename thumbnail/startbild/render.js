@@ -8,7 +8,7 @@ const path = require('path');
   if (zusatz) q.set('zusatz', zusatz); if (label) q.set('label', label);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await page.goto('file://' + path.join(__dirname, 'startbild.html') + '?' + q);
+  await page.goto('file://' + path.join(__dirname, (process.env.TPL || 'startbild.html')) + '?' + q);
   await page.waitForFunction(() => window.READY === true);
   await page.screenshot({ path: path.resolve(__dirname, out) });
   await browser.close();

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; font-weight: 800; src: url(fonts/inter-latin-800-normal.woff2); }
+  @font-face { font-family: Inter; font-weight: 900; src: url(fonts/inter-latin-900-normal.woff2); }
+  @font-face { font-family: Playfair; font-style: italic; font-weight: 700; src: url(fonts/playfair-display-latin-700-italic.woff2); }
+  :root { --red: #D20515; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Inter, sans-serif; }
+
+  .bg { position: absolute; inset: -30px; background: url(assets/stadion.jpg) center/cover;
+        filter: blur(7px) saturate(.55) brightness(.62); }
+  .grade { position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(40,0,4,.55) 0%, rgba(60,0,6,.25) 40%, rgba(0,0,0,.0) 55%),
+      radial-gradient(90% 55% at 50% 38%, rgba(0,0,0,0) 40%, rgba(0,0,0,.6) 100%);
+    mix-blend-mode: multiply; }
+  .tint { position: absolute; inset: 0; background: rgba(150,0,12,.22); mix-blend-mode: color; }
+
+  .emblem { position: absolute; top: 345px; left: 50%; transform: translateX(-50%);
+            width: 380px; filter: drop-shadow(0 24px 50px rgba(0,0,0,.55)); }
+  .emblem img { width: 100%; display: block; border-radius: 22px; }
+
+  .player { position: absolute; }
+  .player img { display: block; width: 100%;
+    filter: drop-shadow(-2px -1px 0 rgba(255,215,210,.55)) drop-shadow(2px -1px 0 rgba(255,235,230,.45))
+            drop-shadow(0 25px 40px rgba(0,0,0,.65)); }
+  .p-l { width: 900px; left: -300px; top: 700px; z-index: 2; }
+  .p-r { width: 900px; right: -305px; top: 700px; z-index: 2; }
+  .p-l img, .p-r img { filter: brightness(.82) drop-shadow(-2px -1px 0 rgba(255,215,210,.45))
+            drop-shadow(2px -1px 0 rgba(255,235,230,.35)) drop-shadow(0 25px 40px rgba(0,0,0,.65)); }
+  .p-c { width: 1010px; left: 50%; transform: translateX(-50%); top: 540px; z-index: 3; }
+
+  .fade { position: absolute; left: 0; right: 0; top: 1120px; height: 800px; z-index: 4;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.85) 30%, #000 48%); }
+
+  .crest { position: absolute; z-index: 5; width: 112px; height: 112px; border-radius: 50%;
+           background: #f4f4f2; display: flex; align-items: center; justify-content: center;
+           box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .crest img { width: 78%; height: 78%; object-fit: contain; }
+  .c-l { left: 70px;  top: 1170px; }
+  .c-c { left: 50%; transform: translateX(-50%); top: 1222px; width: 112px; height: 112px; }
+  .c-r { right: 70px; top: 1170px; }
+
+  .text { position: absolute; left: 70px; right: 70px; top: 1355px; z-index: 6; }
+  .chip { display: inline-block; background: var(--red); color: #fff; font-weight: 800; font-size: 36px;
+          padding: 4px 16px 6px; border-radius: 8px; margin-bottom: 16px; }
+  .headline { color: #fff; font-weight: 900; font-size: 118px; line-height: .96; letter-spacing: -2px;
+              text-transform: uppercase; }
+  .headline em { font-style: normal; color: var(--red); }
+
+  .banner { position: absolute; left: -40px; right: -40px; z-index: 6; height: 118px; top: 1575px;
+            background: var(--red); transform: rotate(-3.5deg); display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .banner span { font-family: Playfair, serif; font-style: italic; font-weight: 700; color: #fff; font-size: 64px; }
+
+  /* ---------- Variante B: S/W-Stadion, rotes Emblem, Balken in der Mitte ---------- */
+  .vB .bg { filter: blur(6px) grayscale(1) brightness(.55) contrast(1.1); }
+  .vB .tint { display: none; }
+  .vB .grade { background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 45%); }
+  .vB .banner { top: 1150px; transform: rotate(-4deg); }
+  .vB .crest { top: 1295px; }
+  .vB .c-c { top: 1295px; }
+  .vB .text { top: 1445px; }
+  .vB .fade { top: 1000px; }
+  .vB .chip { display: none; }
+
+  .row { position: absolute; left: 0; right: 0; z-index: 6; display: flex; justify-content: center; gap: 12px; }
+  .row .d { width: 100px; height: 100px; border-radius: 50%; background: #f4f4f2; display: flex;
+            align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .row .d img { width: 74%; height: 74%; object-fit: contain; }
+  .r1 { top: 1180px; } .r2 { top: 1600px; }
+  .text { left: 40px; right: 40px; top: 1325px; text-align: center; }
+  .headline { font-size: 104px; }
+  .headline .l1 { display: block; color: var(--red); font-size: 150px; line-height: .95; }
+  .headline .l2 { display: inline-block; white-space: nowrap; }
+  .chip, .banner { display: none !important; }
+  .vB .r1 { top: 1180px; } .vB .text { top: 1325px; } .vB .fade { top: 1050px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bg"></div><div class="tint"></div><div class="grade"></div>
+  <div class="emblem"><img id="emblem" src="assets/bl_emblem_white.png"></div>
+  <div class="player p-l"><img src="assets/gruda.png"></div>
+  <div class="player p-r"><img src="assets/karius.png"></div>
+  <div class="player p-c"><img src="assets/kane.png"></div>
+  <div class="fade"></div>
+<div class="row r1"><div class="d"><img src="assets/clubs/000008.png"></div><div class="d"><img src="assets/clubs/00000V.png"></div><div class="d"><img src="assets/clubs/000006.png"></div><div class="d"><img src="assets/clubs/00000B.png"></div><div class="d"><img src="assets/clubs/00000G.png"></div><div class="d"><img src="assets/clubs/000007.png"></div><div class="d"><img src="assets/clubs/000004.png"></div><div class="d"><img src="assets/clubs/00000F.png"></div><div class="d"><img src="assets/clubs/000010.png"></div></div>
+<div class="row r2"><div class="d"><img src="assets/clubs/000009.png"></div><div class="d"><img src="assets/clubs/00000C.png"></div><div class="d"><img src="assets/clubs/000017.png"></div><div class="d"><img src="assets/clubs/00000A.png"></div><div class="d"><img src="assets/clubs/00000L.png"></div><div class="d"><img src="assets/clubs/000N6L.png"></div><div class="d"><img src="assets/clubs/00000E.png"></div><div class="d"><img src="assets/clubs/000002.png"></div><div class="d"><img src="assets/clubs/00000D.png"></div></div>
+  <div class="text">
+    <div class="chip" id="chip"></div>
+    <div class="headline" id="headline"></div>
+  </div>
+  <div class="banner"><span id="banner"></span></div>
+</div>
+<script>
+  const p = new URLSearchParams(location.search);
+  const v = p.get('v') || 'A';
+  if (v === 'B') { document.getElementById('stage').classList.add('vB');
+                   document.getElementById('emblem').src = 'assets/bl_emblem_red.png'; }
+  const esc = t => t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  let t = esc(p.get('titel') || 'DEIN TITEL HIER'), hl = p.get('rot') || 'TITEL';
+  t = t.replace(new RegExp('(' + hl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'i'), '<em>$1</em>');
+  const parts=(p.get('titel')||'BUNDESLIGA|BESTE LIGA DER WELT?').split('|').map(esc);
+  document.getElementById('headline').innerHTML = '<span class="l1">'+parts[0]+'</span><span class="l2">'+(parts[1]||'')+'</span>';
+  document.getElementById('banner').textContent = p.get('zusatz') || 'Kurzer Zusatz?';
+  const chip = p.get('label') || 'Bundesliga 26/27';
+  document.getElementById('chip').textContent = chip;
+  document.fonts.ready.then(() => {
+    const h = document.getElementById('headline'); const l2 = h.querySelector('.l2'); let fs = 104;
+    l2.style.fontSize = fs + 'px';
+    while (l2.offsetWidth > 990 && fs > 50) { fs -= 2; l2.style.fontSize = fs + 'px'; }
+    window.READY = true;
+  });
+</script>
+</body>
+</html>
